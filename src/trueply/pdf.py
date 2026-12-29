@@ -43,6 +43,12 @@ class ResumeDoc(BaseModel):
     skills: list[str] = Field(default_factory=list)
 
 
+def contact_line(profile: Profile) -> str:
+    get = profile.answers.get
+    links = [(get(k) or "").removeprefix("https://").removeprefix("www.").rstrip("/") for k in ("linkedin", "github", "website")]
+    return " | ".join(filter(None, [", ".join(filter(None, (get("city"), get("country")))), get("phone"), get("email"), *links]))
+
+
 def build_resume(profile: Profile, tailored: Tailored) -> ResumeDoc:
     """Dates, titles and employers come straight from the fact bank. Only the bullets were reworded."""
     bank, get = profile.facts, profile.answers.get
@@ -68,9 +74,7 @@ def build_resume(profile: Profile, tailored: Tailored) -> ResumeDoc:
     sections = [("Experience", jobs), ("Projects", [block(f, bullets(f)) for f in projects]),
                 ("Education", [block(f, [Line(text=c.text, sources=[c.id]) for c in bank.children(f.id)]) for f in bank.facts if f.kind == "education"]),
                 ("Other", [Block(head="", lines=[Line(text=f.text, sources=[f.id]) for f in bank.facts if f.kind == "other"])])]
-    links = [(get(k) or "").removeprefix("https://").removeprefix("www.").rstrip("/") for k in ("linkedin", "github", "website")]
-    contact = [", ".join(filter(None, (get("city"), get("country")))), get("phone"), get("email"), *links]
-    return ResumeDoc(name=get("full_name", ""), contact=" | ".join(filter(None, contact)),
+    return ResumeDoc(name=get("full_name", ""), contact=contact_line(profile),
                      summary=Line(text=tailored.summary.text, sources=tailored.summary.sources),
                      sections=[(title, blocks) for title, blocks in sections if any(b.head or b.lines for b in blocks)],
                      skills=[skills[s] for s in ordered])

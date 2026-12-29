@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import fcntl
+import os
+import sys
 import threading
 import time
 from contextlib import contextmanager
@@ -28,6 +30,10 @@ class NotReady(Exception):
 
 def open_jobs(folder: Path | None = None) -> Jobs:
     return Jobs(Store((folder or home()) / "apply.db"))
+
+
+def has_screen() -> bool:
+    return sys.platform == "darwin" or bool(os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY"))
 
 
 def check_ready(folder: Path) -> None:
@@ -95,6 +101,7 @@ class Worker:
         self.jobs.update(job.id, wish=None)
         page = self._windows.pop(job.id, None)
         llm = run = None
+        no_window = False
         try:
             if page and page.is_closed():
                 page = None
@@ -103,7 +110,9 @@ class Worker:
                 raise Stop("captcha", "The browser window is in front now. Do what the site asks, then resume.")
             check_ready(self.folder)
             config, profile = load_config(self.folder), load_profile(self.folder / "profile")
-            context = self._browser(visible=config.apply.show_browser or job.wish == "open")
+            visible = config.apply.show_browser or job.wish == "open"
+            no_window = visible and not has_screen()  # for example a Linux server
+            context = self._browser(visible=visible and not no_window)
             llm = LLM(config, self.jobs.store, profile.redactor(), keys=self._keys, say=lambda text: self._say(f"    {text}"))
             run = Run(job, self.jobs, config, profile, llm, self._playwright, context, folder, self._say, page)
             status = run.finish_in_window() if page else run.go()
@@ -123,7 +132,9 @@ class Worker:
                 save_error(folder)
             if self.jobs.get(job.id).status == "submitting" and stop.kind != "unconfirmed":
                 stop = Stop("unconfirmed", "The app was interrupted while it was submitting. Check your email or the site.")
-            if stop.kind in PERSON and run and run.page and self._help_me and self._help_me(str(stop)):
+            if stop.kind in PERSON and no_window:
+                stop = Stop(stop.kind, f"{stop} This computer has no screen to show the browser on, so do this one by hand, or use Trueply on a computer with a screen.")
+            if stop.kind in PERSON and not no_window and run and run.page and self._help_me and self._help_me(str(stop)):
                 self._after_help(job, run)
             else:
                 window = run.page if run else page

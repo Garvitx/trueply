@@ -1,4 +1,4 @@
-"""Reads a resume PDF on this Mac. Nothing here uses the network."""
+"""Reads a resume PDF on this computer. Nothing here uses the network."""
 
 from __future__ import annotations
 

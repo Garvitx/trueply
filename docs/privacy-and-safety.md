@@ -1,10 +1,10 @@
 # Privacy and safety
 
-## What leaves your Mac
+## What leaves your computer
 
 | Goes to | What |
 |---|---|
-| The employer's form | What the form asks for, your tailored resume, and the letter if there is a place for it |
+| The employer's form | What the form asks for, the resume made for the job or [your own PDF](llms-and-settings.md#which-resume-is-sent), and the letter if there is a place for it |
 | The LLMs in `config.yaml` | The job text, your facts, stories and writing sample, with the details below replaced |
 | Nobody else | There is no server of ours, no account and no tracking |
 
@@ -13,7 +13,7 @@ resume as soon as it is attached, even in a dry run.
 
 ## What an LLM sees
 
-**Replaced with placeholders:** your name, email, phone, address and links. The real values are put back on your Mac.
+**Replaced with placeholders:** your name, email, phone, address and links. The real values are put back on your computer.
 
 **Never sent:** salary, work permit answers and personal answers such as gender or ethnicity. Code fills these in from
 your profile.
@@ -39,7 +39,8 @@ To delete all your data, delete these four.
 ## What the app will not do
 
 - **Invent.** Each sentence needs a source. Code checks numbers, names and skills, and a separate LLM call checks the
-  meaning. This catches a lot, but it is not perfect, so read what is sent.
+  meaning. This catches a lot, but it is not perfect, so read what is sent. If you send your own PDF, it goes out
+  unchanged and unchecked.
 - **Guess a legal or factual answer.** It stops and asks you.
 - **Get around a CAPTCHA, login or one-time code.** It stops and asks you.
 - **Send twice on its own.** It records "submitting" before it presses the button. If anything goes wrong after that,
@@ -49,8 +50,8 @@ To delete all your data, delete these four.
 
 ## The web app
 
-It listens only on your own Mac (127.0.0.1). Other websites that are open in your browser cannot start applications,
-and API keys are never shown. Anyone who can use your Mac account can use the app.
+It listens only on your own computer (127.0.0.1). Other websites that are open in your browser cannot start applications,
+and API keys are never shown. Anyone who can use your account on the computer can use the app.
 
 ## Report a security problem
 

@@ -16,9 +16,10 @@ def test_defaults_and_no_key(tmp_path):
     assert config.providers[0].key_env is None and config.providers[0].base_url == "https://x.com/v1"
 
 
-def test_the_config_in_this_folder_is_valid():
+def test_the_example_config_is_valid(tmp_path):
     from pathlib import Path
-    assert load_config(Path(__file__).parents[1]).providers
+    (tmp_path / "config.yaml").write_bytes((Path(__file__).parents[1] / "config.example.yaml").read_bytes())
+    assert load_config(tmp_path).apply.resume == "tailored"
 
 
 @pytest.mark.parametrize("text, words", [

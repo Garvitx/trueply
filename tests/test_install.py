@@ -1,4 +1,4 @@
-"""install.sh with stand-ins for the Mac's own programs."""
+"""install.sh with stand-ins for the programs of macOS and Linux."""
 
 import os
 import shutil
@@ -17,14 +17,16 @@ def mac(tmp_path):
         folder.mkdir()
     for name in ("install.sh", ".env.example"):
         shutil.copy(ROOT / name, project)
-    (project / "config.yaml").write_text("providers:\n  - name: ollama\n    model: picked-by-install    # by RAM\n")
+    (project / "config.example.yaml").write_text("providers:\n  - name: ollama\n    model: picked-by-install    # by RAM\n")
 
     def program(name, script):
         (programs / name).write_text(f"#!/bin/bash\necho \"{name} $*\" >> '{tmp_path}/calls'\n{script}\n")
         (programs / name).chmod(0o755)
 
-    def run(ram, ollama=None, uv=True):
+    def run(ram, ollama=None, uv=True, system="Darwin", shell="/bin/zsh"):
+        program("uname", f"echo {system}")
         program("sysctl", f"echo {ram * 1024**3}")
+        program("awk", f"echo {ram}")
         if uv is None:  # keep the stand-ins of the last run
             pass
         elif uv:
@@ -35,10 +37,11 @@ def mac(tmp_path):
             python.chmod(0o755)
         if ollama is not None:
             program("ollama", ollama)
-        env = {"HOME": str(home), "PATH": f"{programs}:/usr/bin:/bin"}
+        env = {"HOME": str(home), "SHELL": shell, "PATH": f"{programs}:/usr/bin:/bin"}
         done = subprocess.run(["/bin/bash", project / "install.sh"], env=env, capture_output=True, text=True, timeout=30)
         calls = (tmp_path / "calls").read_text() if (tmp_path / "calls").exists() else ""
-        return done, (project / "config.yaml").read_text(), calls
+        config = project / "config.yaml"
+        return done, config.read_text() if config.exists() else "", calls
     run.home, run.project = home, project
     return run
 
@@ -91,7 +94,7 @@ def test_second_run_repeats_nothing_and_keeps_the_key(mac):
 
 def test_own_choice_of_model_is_kept(mac):
     path = mac.project / "config.yaml"
-    path.write_text(path.read_text().replace("picked-by-install", "my-model"))
+    path.write_text((mac.project / "config.example.yaml").read_text().replace("picked-by-install", "my-model"))
     done, config, calls = mac(16, ollama="true")
     assert "model: my-model" in config and "left Ollama alone" in done.stdout and "ollama" not in calls
 
@@ -99,3 +102,44 @@ def test_own_choice_of_model_is_kept(mac):
 def test_missing_uv_is_explained(mac):
     done, _, _ = mac(16, uv=False)
     assert done.returncode == 1 and "brew install uv" in done.stdout
+
+
+def test_settings_are_a_copy_that_updates_do_not_touch(mac):
+    example = (mac.project / "config.example.yaml").read_text()
+    assert mac(16)[1] != example and (mac.project / "config.example.yaml").read_text() == example
+    assert "config.yaml" in (ROOT / ".gitignore").read_text().split()
+
+
+# Linux
+
+def test_linux_install(mac):
+    done, config, calls = mac(16, system="Linux", shell="/bin/bash")
+    assert done.returncode == 0, done.stderr
+    assert "qwen3.5-4b-8k" in config and "16 GB" in done.stdout and "Done. Next:" in done.stdout and "nano" in done.stdout
+    assert "sysctl" not in calls and "launch" in calls  # the browser is tried once, because libraries may be missing
+    assert f'export PATH="{mac.home}/.local/bin:$PATH"' in (mac.home / ".bashrc").read_text() and not (mac.home / ".zshrc").exists()
+
+
+@pytest.mark.parametrize("system, shell, startup, words", [
+    ("Linux", "/usr/bin/zsh", ".zshrc", "export PATH="), ("Linux", "/usr/bin/fish", ".config/fish/config.fish", "fish_add_path"), ("Linux", "/bin/dash", ".profile", "export PATH="),
+    ("Darwin", "/bin/bash", ".bash_profile", "export PATH="), ("Darwin", "", ".zshrc", "export PATH="),
+])
+def test_the_startup_file_of_each_shell(mac, system, shell, startup, words):
+    for _ in range(2):
+        assert mac(16, system=system, shell=shell)[0].returncode == 0
+    assert (mac.home / startup).read_text().count(words) == 1
+
+
+def test_missing_system_packages_on_linux_are_explained(mac):
+    mac(16, system="Linux")
+    python = mac.home / "tools/trueply/bin/python"
+    python.write_text('#!/bin/bash\n[ "$1" = -m ] || { echo "libnss3.so: cannot open shared object file"; exit 1; }\n')
+    done = mac(16, uv=None, system="Linux")[0]
+    assert done.returncode == 0 and "does not start yet" in done.stdout and "still missing" in done.stdout and "cannot open" not in done.stdout
+    assert f'sudo "{python}" -m playwright install-deps chromium' in done.stdout or "package manager" in done.stdout
+
+
+def test_uv_hint_for_linux_and_other_systems_are_refused(mac):
+    assert "astral.sh/uv/install.sh" in mac(16, uv=False, system="Linux")[0].stdout
+    done = mac(16, system="FreeBSD")[0]
+    assert done.returncode == 1 and "macOS and Linux" in done.stdout

@@ -10,7 +10,7 @@
   --mark: #2c4a7a; --cut: #5a302d; --shadow: 0 1px 2px rgb(0 0 0 / .3);
 } }
 * { box-sizing: border-box; margin: 0; }
-html { font: 15px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Inter, Roboto, sans-serif; background: var(--bg); color: var(--text); scroll-padding-top: 24px; }
+html { font: 15px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, Inter, Roboto, sans-serif; background: var(--bg); color: var(--text); scroll-padding-top: 24px; }
 body { display: grid; grid-template-columns: 216px minmax(0, 1fr); min-height: 100vh; }
 a { color: var(--accent); text-underline-offset: 2px; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }

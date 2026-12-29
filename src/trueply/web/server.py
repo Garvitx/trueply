@@ -37,7 +37,7 @@ from ..profile import MAX_STORIES, MIN_STORIES, STORY_IDEAS, ProfileError, clean
 from ..resume import ResumeError, guess_answers, read_resume
 from ..settings import edit_apply, edit_provider, move_provider
 from ..testllm import test_providers
-from ..worker import Worker, check_ready, NotReady, open_jobs
+from ..worker import NotReady, Worker, check_ready, has_screen, open_jobs
 from .diff import side_by_side
 
 HERE = Path(__file__).parent
@@ -462,7 +462,10 @@ def create_app(folder: Path | None = None, port: int = 8765, *, work: bool = Tru
                 raise ValueError
         except ValueError:
             return back("/settings", "The daily limit must be a number from 0 to 500.", "bad")
-        edit_apply(folder, limit, form.get("review") == "on")
+        try:
+            edit_apply(folder, limit, form.get("review") == "on", str(form.get("resume", "tailored")))
+        except ConfigError:
+            return back("/settings", "Choose which resume to send.", "bad")
         return back("/settings", "Saved.")
 
     @app.post("/settings/test")
@@ -513,7 +516,7 @@ def _details(folder: Path, jobs, job: Job) -> dict[str, Any]:
                                                   ("after-submit.png", "After submitting")] if (run / name).exists()]
     events = jobs.events(job.id)
     return {"job": job, "events": events, "resume": side_by_side(load("resume"), texts), "written": load("write"), "sent": load("sent"), "check": load("check"), "research": research,
-            "texts": texts, "pictures": pictures, "files": sorted(p.name for p in run.glob("*.pdf")), "calls": jobs.store.calls_for_job(str(job.id)),
+            "texts": texts, "pictures": pictures, "own_resume": (load("choice") or "").startswith("original"), "files": sorted(p.name for p in run.glob("*.pdf")), "calls": jobs.store.calls_for_job(str(job.id)),
             "done_stages": {e["stage"] for e in events}}
 
 
@@ -562,10 +565,14 @@ def serve(port: int) -> int:
             print(f"Another program uses port {port}. Choose another one, for example: trueply web {port + 1}")
             return 1
         print(f"The web app is already running at {address}")
-        webbrowser.open(address)
+        if has_screen():
+            webbrowser.open(address)
         return 0
     load_config()  # a mistake in config.yaml should show here, not in the browser
     print(f"The web app runs at {address}\nKeep this window open. Press Ctrl-C to stop it.")
-    threading.Timer(1.0, webbrowser.open, (address,)).start()
+    if has_screen():
+        threading.Timer(1.0, webbrowser.open, (address,)).start()
+    else:
+        print(f"This computer has no screen. From your own computer, run: ssh -L {port}:127.0.0.1:{port} you@this-computer\nThen open the address above there.")
     uvicorn.run(create_app(port=port), host="127.0.0.1", port=port, log_level="warning", timeout_graceful_shutdown=3)
     return 0

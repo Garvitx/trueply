@@ -6,6 +6,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import shutil
 import traceback
 from dataclasses import asdict
 from datetime import datetime
@@ -22,7 +23,7 @@ from .config import Config
 from .form import Field, FillError, NoOption, Option, matches, norm, read_back, read_choices, read_form, visible_errors
 from .jobs import Job, Jobs, tomorrow
 from .llm import LLM, NoProviderWorked, PromptTooLong
-from .pdf import build_resume, letter_html, resume_html, save_pdf
+from .pdf import build_resume, contact_line, letter_html, resume_html, save_pdf
 from .profile import QUESTIONS, Profile
 from .sites import (CODE, NEXT, SUBMIT, Posting, Site, Stop, apply_button, body_text, captcha, embedded_job, find_elsewhere, go, more_steps, sends_a_form, settle,
                     site_for, stop_if_blocked)
@@ -98,8 +99,23 @@ class Run:
             (self.folder / "again.json").unlink(missing_ok=True)
             self.save("facts", facts)
 
+    def _choose_resume(self) -> None:
+        """A tailored resume, or the person's own PDF. A change since the last run is checked and reviewed again."""
+        own = self.folder.parents[1] / "profile" / "resume.pdf"
+        self.own_resume = own if self.config.apply.resume == "original" else None
+        if self.own_resume and not own.is_file():
+            raise Stop("profile", "Settings say to send your own resume, but there is none. Add the PDF on the Profile page, then resume.")
+        choice = f"original {hashlib.sha256(own.read_bytes()).hexdigest()}" if self.own_resume else "tailored"
+        if choice != (self.load("choice") or "tailored"):
+            (self.folder / "check.json").unlink(missing_ok=True)
+            if self.job.approved:
+                self.jobs.update(self.job.id, approved=0)
+                self.note("The resume changed after your review, so I show you the form again.")
+        self.save("choice", choice)
+
     def _think(self) -> None:
         self._forget_old_thoughts()
+        self._choose_resume()
         self.written: dict[str, Any] = {"letter": [], "answers": {}}
         self.posting, self.fields = self._intake()
         self.info = JobInfo(self.posting.company, self.posting.title, self.posting.location)
@@ -107,7 +123,7 @@ class Run:
         self._stop_without_permit()
         self.fit = self._once("fit", Fit, lambda: fit(self.llm, self.understanding, self.profile.facts, self.id))
         self.sources = self._research()
-        self.tailored = self._once("tailor", Tailored, lambda: tailor(self.llm, self.posting.title, self.understanding, self.profile.facts, self.id))
+        self.tailored = None if self.own_resume else self._once("tailor", Tailored, lambda: tailor(self.llm, self.posting.title, self.understanding, self.profile.facts, self.id))
         self.written = self._write()
         self._check()
 
@@ -333,7 +349,7 @@ class Run:
         labels = "; ".join(f.label for f in fields)
         text = f"The form asks something only you know: {labels}"
         if any(f.kind == "file" for f in fields):
-            text += ". For a file, answer with its full path on this Mac, such as /Users/me/Documents/transcript.pdf"
+            text += f". For a file, answer with its full path, such as {Path.home() / 'Documents' / 'transcript.pdf'}"
         return Stop("question", text,
                     {"fields": [{"label": f.label, "kind": f.kind, "options": f.choices[:300], "limit": f.limit} for f in fields]})
 
@@ -341,7 +357,7 @@ class Run:
 
     def _claims(self) -> list[tuple[str, Claim]]:
         """Every sentence that will be sent, with where it goes."""
-        found = [("summary", self.tailored.summary), *((f"bullet {i}", b) for i, b in enumerate(self.tailored.bullets))]
+        found = [("summary", self.tailored.summary), *((f"bullet {i}", b) for i, b in enumerate(self.tailored.bullets))] if self.tailored else []
         found += [(f"letter {i}", Claim.model_validate(c)) for i, c in enumerate(self.written["letter"])]
         for key, entry in self.written["answers"].items():
             found += [(f"answer {i} {key}", Claim.model_validate(c)) for i, c in enumerate(entry.get("claims", []))]
@@ -436,19 +452,25 @@ class Run:
                 first = next(iter(faults))
                 raise Stop("check", f"{len(faults)} sentences still say more than your facts do, for example: \"{claims[first][1].text}\""
                                     f" ({faults[first]}). Add the missing fact to your profile, or resume to write it again.")
-            self.save("tailor", self.tailored.model_dump())
+            if self.tailored:
+                self.save("tailor", self.tailored.model_dump())
             self.save("write", self.written)
             self.save("check", {"claims": len(claims), "rewritten": history})
         self._make_files()
 
     def _make_files(self) -> None:
-        doc = build_resume(self.profile, self.tailored)
-        self.save("resume", doc.model_dump())
-        base = re.sub(r"[^\w\-]+", "_", doc.name).strip("_") or "Resume"
+        name = self.profile.answers.get("full_name", "")
+        base = re.sub(r"[^\w\-]+", "_", name).strip("_") or "Resume"
         self.resume_pdf, self.letter_pdf = self.folder / f"{base}_Resume.pdf", self.folder / f"{base}_Cover_Letter.pdf"
-        save_pdf(self.playwright, resume_html(doc), self.resume_pdf)
+        if self.own_resume:
+            (self.folder / "resume.json").unlink(missing_ok=True)
+            shutil.copyfile(self.own_resume, self.resume_pdf)
+        else:
+            doc = build_resume(self.profile, self.tailored)
+            self.save("resume", doc.model_dump())
+            save_pdf(self.playwright, resume_html(doc), self.resume_pdf)
         if self.written["letter"]:
-            save_pdf(self.playwright, letter_html(doc.name, doc.contact, self.posting.company, self._paragraphs()), self.letter_pdf)
+            save_pdf(self.playwright, letter_html(name, contact_line(self.profile), self.posting.company, self._paragraphs()), self.letter_pdf)
 
     def _paragraphs(self) -> list[str]:
         """The letter as 3 paragraphs: the opening, the work, the ending."""
@@ -531,7 +553,7 @@ class Run:
     def _value(self, field: Field) -> tuple[Any, str, list[dict]]:
         if field.kind == "file":
             if _is_resume(field):
-                return self.resume_pdf, "tailored resume", []
+                return self.resume_pdf, "your own resume" if self.own_resume else "tailored resume", []
             if _is_letter(field) and self.written["letter"]:
                 return self.letter_pdf, "cover letter", self.written["letter"]
             entry = self.written["answers"].get(field.key)

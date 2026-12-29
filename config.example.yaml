@@ -1,3 +1,5 @@
+# install.sh copies this file to config.yaml. Change config.yaml: Git leaves it alone, so updates keep your settings.
+
 # LLM providers, tried from top to bottom. To switch, edit this list and put the key in .env.
 # Any OpenAI-compatible server works. Then run: trueply test-llm
 providers:
@@ -15,7 +17,7 @@ providers:
 
   - name: ollama
     base_url: http://localhost:11434/v1
-    model: picked-by-install            # install.sh picks one that fits this Mac's RAM
+    model: picked-by-install            # install.sh picks one that fits this computer's memory
     key_env: none
     params: {reasoning_effort: none, temperature: 0.2}  # a low temperature stays close to the facts
 
@@ -29,5 +31,6 @@ apply:
   daily_limit: 15                       # applications sent per day
   review_before_submitting: false       # true: show me each finished form and wait for my yes
   show_browser: true
+  resume: tailored                      # tailored: made for each job. original: your own PDF, unchanged
   # These sites ban automated applications. The app looks for the job on the company's own site instead.
   no_automation: [linkedin.com, indeed.com, naukri.com, glassdoor.com, ziprecruiter.com, monster.com, foundit.in, wellfound.com, instahyre.com]

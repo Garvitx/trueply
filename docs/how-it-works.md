@@ -17,7 +17,7 @@ Each step saves its result in `runs/<job-id>/`, so a job goes on where it stoppe
 | Understand | Find must-haves, skills and permit rules | yes |
 | Fit | Compare with the profile. Stop only at a hard blocker | yes |
 | Research | Collect 2 or 3 facts about the company, copied word for word with links | yes |
-| Tailor | Choose and reword facts for the resume, and make the PDF | yes |
+| Tailor | Choose and reword facts for the resume, and make the PDF. Skipped with `resume: original` | yes |
 | Write | Write the letter and the open questions. Rules fill in everything else | yes |
 | Check | Code checks numbers, names and skills. A separate call checks the meaning. Up to 2 rewrites | yes |
 | Fill | Fill in the form and read every field back | |

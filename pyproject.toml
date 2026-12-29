@@ -1,10 +1,11 @@
 [project]
 name = "trueply"
-version = "1.0.0"
-description = "Applies to jobs for you from your own Mac, with free LLMs, and says only what your profile can prove"
+version = "1.1.0"
+description = "Applies to jobs for you from your own computer, with free LLMs, and says only what your profile can prove"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
+classifiers = ["Operating System :: MacOS", "Operating System :: POSIX :: Linux"]
 license-files = ["LICENSE", "src/trueply/web/static/HTMX-LICENSE.txt"]
 keywords = ["job application", "resume", "cover letter", "greenhouse", "lever", "ashby", "local-first", "ollama", "groq"]
 dependencies = [

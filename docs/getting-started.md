@@ -6,10 +6,15 @@ Plan about half an hour. Most of it is writing your stories, and you do that onl
 
 You need:
 
-- a Mac
-- [uv](https://docs.astral.sh/uv/), which brings the right Python. With [Homebrew](https://brew.sh): `brew install uv`
+- macOS or Linux
+- [uv](https://docs.astral.sh/uv/getting-started/installation/), which brings the right Python
 
-Open Terminal and run these two commands:
+| System | Install uv |
+|---|---|
+| macOS, with [Homebrew](https://brew.sh) | `brew install uv` |
+| Linux | `curl -LsSf https://astral.sh/uv/install.sh \| sh`, then open a new terminal window |
+
+Open a terminal and run these two commands:
 
 ```bash
 git clone https://github.com/Garvitx/trueply.git ~/trueply
@@ -25,21 +30,26 @@ No Git? On the GitHub page, choose **Code**, then **Download ZIP**. Unzip it whe
 The installer:
 
 - installs the `trueply` command and its own copy of the Chromium browser
-- adds one line to `~/.zshrc`, so that Terminal finds the command
-- creates `.env`, the file for your keys
-- picks a local model that fits your Mac's memory, if you use Ollama
+- adds one line to the startup file of your shell, such as `~/.zshrc` or `~/.bashrc`, so that the terminal finds the command
+- creates `config.yaml` for your settings and `.env` for your keys
+- picks a local model that fits your computer's memory, if you use Ollama
 
 It is safe to run again. If you move the folder later, run it again there.
+
+**On Linux**, the browser may need system packages. If so, the installer shows the command that adds them. It needs your
+administrator password. For notifications, install `notify-send` (package `libnotify-bin` on Debian and Ubuntu). Without
+it, everything still shows in the terminal and the web app. No screen? See
+[Linux servers](troubleshooting.md#linux-servers).
 
 ## 2. Add a free LLM
 
 1. Create a key at [console.groq.com/keys](https://console.groq.com/keys). The free plan needs no payment.
-2. Open the key file with `open -e ~/trueply/.env`. Paste the key after `GROQ_API_KEY=` and save.
+2. Open the file `~/trueply/.env` in a text editor: `open -e ~/trueply/.env` on macOS, `nano ~/trueply/.env` on Linux. Paste the key after `GROQ_API_KEY=` and save.
 3. Open a **new** terminal window and run `trueply test-llm`.
 
 You need at least one `PASS`. A `FAIL` for `ollama` is normal if you did not install it.
 
-Prefer to keep everything on your Mac? See [Use only local models](llms-and-settings.md#use-only-local-models).
+Prefer to keep everything on your computer? See [Use only local models](llms-and-settings.md#use-only-local-models).
 
 ## 3. Build your profile
 
@@ -58,6 +68,9 @@ Run `trueply web` and open **Profile**. The app may only say what is in here.
 | Writing sample | 50 words or more that you wrote yourself |
 
 You can do the same in the terminal with `trueply setup resume.pdf`.
+
+By default the app makes a new resume for each job. To send your own PDF instead, see
+[Which resume is sent](llms-and-settings.md#which-resume-is-sent).
 
 ## 4. Try it without sending anything
 

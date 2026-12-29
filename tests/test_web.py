@@ -296,6 +296,24 @@ def test_pages_fit_and_work_with_the_keyboard(app, page, site, width):
     expect(page.get_by_text("1 job added as a dry run.")).to_be_visible()
 
 
+def test_choosing_the_own_resume_in_settings(app, page, site):
+    address = app()
+    (app.folder / "profile" / "resume.pdf").write_bytes(b"%PDF-1.4 my own design")
+    page.goto(address + "/settings")
+    page.get_by_label("Resume to send").select_option("My own PDF, unchanged")
+    page.get_by_role("button", name="Save").last.click()
+    expect(page.get_by_label("Resume to send")).to_have_value("original")
+    assert "resume: original" in (app.folder / "config.yaml").read_text()
+    page.goto(address)
+    page.get_by_label("Job links").fill(f"{site.url}/simple")
+    page.get_by_role("button", name="Apply", exact=True).click()
+    expect(page.locator(".state.submitted")).to_be_visible(timeout=60000)
+    page.goto(address + "/jobs/1")
+    expect(page.get_by_role("heading", name="Your own resume")).to_be_visible()
+    expect(page.get_by_text("(your own resume)")).to_be_visible()
+    assert page.request.get(address + "/jobs/1/files/Aarav_Mehta_Resume.pdf").body() == b"%PDF-1.4 my own design"
+
+
 def test_colours_are_readable(app, page):
     address = app(work=False)
     for scheme in ("light", "dark"):

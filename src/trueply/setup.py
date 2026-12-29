@@ -14,7 +14,7 @@ from .resume import guess_answers, read_resume
 from .store import Store
 
 try:
-    import readline  # noqa: F401  gives input() arrow keys, and room for long pasted lines on a Mac
+    import readline  # noqa: F401  gives input() arrow keys, and room for long pasted lines on macOS
 except ImportError:
     pass
 
@@ -37,7 +37,7 @@ def run_setup(resume_path: str) -> int:
         print("Continuing where you stopped. Everything you already answered is kept.")
     else:
         print("This takes about 15 minutes, once. It is saved as you go, so you can stop with Ctrl-C and\n"
-              "run the same command later. Everything stays on this Mac, in profile/.")
+              "run the same command later. Everything stays on this computer, in profile/.")
 
     def save() -> None:
         save_profile(profile, folder)

@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% block title %}Home - Trueply{% endblock %}
 {% block main %}
-<header><h1>Apply to jobs</h1><p>Paste one or more job links. Each one gets its own resume and answers, based only on your facts.</p></header>
+<header><h1>Apply to jobs</h1><p>Paste one or more job links. The answers for each one are based only on your facts.</p></header>
 {% if todo %}<div class="card"><h2>First, finish your profile</h2><p class="soft">{{ todo|length }} thing{{ "s" if todo|length > 1 }} left: {{ todo[:3]|join("; ") }}{{ " and more" if todo|length > 3 }}.</p><a class="button" href="/profile">Open profile</a></div>{% endif %}
 <form class="card stack" method="post" action="/apply"><input type="hidden" name="csrf" value="{{ csrf }}">
 <div><label for="urls">Job links</label><textarea class="links" id="urls" name="urls" required placeholder="https://jobs.example.com/backend-engineer" aria-describedby="urls-help" spellcheck="false">{{ urls }}</textarea><p class="help" id="urls-help">One link on each line.</p></div>

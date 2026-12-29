@@ -1,4 +1,4 @@
-"""The person's profile, kept in profile/ on this Mac, and the questions that fill it.
+"""The person's profile, kept in profile/ on this computer, and the questions that fill it.
 
 The questions are data, so the terminal and the web form ask the same ones with the same checks.
 """

@@ -1,9 +1,9 @@
 # Trueply
 
-**Give it a job link. It tailors your resume, writes the answers, fills in the form and submits it.
+**Give it a job link. It tailors your resume, or sends your own, writes the answers, fills in the form and submits it.
 It says only what your profile can prove.**
 
-Trueply runs on your own Mac, with free LLMs. It has a web app and terminal commands. There is no account and no
+Trueply runs on your own computer, macOS or Linux, with free LLMs. It has a web app and terminal commands. There is no account and no
 subscription.
 
 <picture>
@@ -23,7 +23,7 @@ subscription.
 
 ## Start in 5 steps
 
-You need a Mac and [uv](https://docs.astral.sh/uv/) (`brew install uv`).
+You need macOS or Linux, Git and [uv](https://docs.astral.sh/uv/getting-started/installation/).
 
 1. Download and install:
 
@@ -70,8 +70,8 @@ Step by step, with pictures: [Getting started](docs/getting-started.md).
 |---|---|
 | [Getting started](docs/getting-started.md) | Install it, build your profile, and send your first application |
 | [Using Trueply](docs/using-trueply.md) | Learn each page, each state, and what to do when a job needs you |
-| [LLMs and settings](docs/llms-and-settings.md) | Switch the LLM, use only local models, change limits |
-| [Privacy and safety](docs/privacy-and-safety.md) | See exactly what leaves your Mac, and what the app refuses to do |
+| [LLMs and settings](docs/llms-and-settings.md) | Send your own resume, switch the LLM, use only local models, change limits |
+| [Privacy and safety](docs/privacy-and-safety.md) | See exactly what leaves your computer, and what the app refuses to do |
 | [Troubleshooting](docs/troubleshooting.md) | Fix a problem by its message |
 | [How it works](docs/how-it-works.md) | Understand or change the code |
 
@@ -79,7 +79,8 @@ Step by step, with pictures: [Getting started](docs/getting-started.md).
 
 - **You are responsible for what is sent in your name.** Read the forms before you trust the app to submit alone.
 - **It is new.** The full flow, including submitting, is tested on mock forms. On real sites, dry runs filled every
-  required field of six forms: two each on Greenhouse, Lever and Ashby. Those tests ran on Linux, not on a Mac.
+  required field of six forms: two each on Greenhouse, Lever and Ashby. Those tests ran on Linux. It has not been
+  tried on a real Mac yet.
 - **Other forms may work, but expect more stops.** Forms that need an account, such as many Workday ones, wait for you
   to log in.
 - **Some sites ban automated applications.** The app does not apply on the sites listed in `config.yaml`. The list may

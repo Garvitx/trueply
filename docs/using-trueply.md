@@ -13,7 +13,7 @@ works. Keep the terminal window open, because closing it stops the app. Waiting 
 trueply "https://jobs.example.com/backend-engineer"
 ```
 
-Put the link in quotes, because Terminal gives `?` and `&` a special meaning. For many jobs, put one link on each line
+Put the link in quotes, because the terminal gives `?` and `&` a special meaning. For many jobs, put one link on each line
 of a text file. Lines that start with `#` are ignored:
 
 ```bash
@@ -39,12 +39,12 @@ without `--dry-run`.
 
 ## When a job needs you
 
-Your Mac shows a notification. Open **Needs you** in the web app, or run `trueply resume 12` with the job's number.
+You get a notification on your desktop. Open **Needs you** in the web app, or run `trueply resume 12` with the job's number.
 
 ![The Needs you page](images/needs-light.png)
 
 - **A question.** Type or choose your answer. It is saved, so the same question is not asked again. If a form wants a
-  file such as a transcript, give its full path, for example `/Users/me/Documents/transcript.pdf`.
+  file such as a transcript, give its full path, for example `/home/me/transcript.pdf`.
 - **A CAPTCHA, login or one-time code.** Press **Open browser**, do what the site asks, then press **Resume**. The app
   never tries to get around these. Logins are remembered.
 - **A sentence that says too much.** The app could not write something your facts support. Add the missing fact to your
@@ -61,7 +61,7 @@ your application twice.
 
 ## See what was sent
 
-Open any job to see its timeline, the changes to your resume, the letter, every answer and screenshots of the form.
+Open any job to see its timeline, the resume with its changes, the letter, every answer and screenshots of the form.
 Press an ID such as `F3` to see the fact behind a sentence.
 
 ![A job page](images/job-light.png)
@@ -83,7 +83,7 @@ job writes its texts again.
 
 ## Update Trueply
 
-Your profile, keys and jobs are kept.
+Your profile, keys, settings and jobs are kept.
 
 ```bash
 git -C ~/trueply pull
@@ -92,3 +92,12 @@ git -C ~/trueply pull
 ```bash
 bash ~/trueply/install.sh
 ```
+
+**From version 1.0 to 1.1 only:** `config.yaml` is no longer part of the download, so that updates stop touching your
+settings. If `git pull` complains about it, move your settings aside, update, and put them back:
+
+```bash
+cd ~/trueply && mv config.yaml my-config.yaml && git restore config.yaml && git pull && mv my-config.yaml config.yaml
+```
+
+Then run the installer as above.

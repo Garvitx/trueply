@@ -43,8 +43,8 @@ def edit_provider(folder: Path, name: str, base_url: str, model: str) -> Config:
     return change_config(folder, change)
 
 
-def edit_apply(folder: Path, daily_limit: int, review: bool) -> Config:
+def edit_apply(folder: Path, daily_limit: int, review: bool, resume: str) -> Config:
     def change(data):
         section = data.setdefault("apply", {})
-        section["daily_limit"], section["review_before_submitting"] = daily_limit, review
+        section["daily_limit"], section["review_before_submitting"], section["resume"] = daily_limit, review, resume
     return change_config(folder, change)

@@ -43,7 +43,7 @@ class Provider(BaseModel):
             raise ValueError("must be a full address such as https://api.example.com/v1")
         parts.port  # raises for a port that is not a number
         if parts.scheme == "http" and not _is_local(parts.hostname):
-            raise ValueError("must start with https:// unless the server runs on this Mac")
+            raise ValueError("must start with https:// unless the server runs on this computer")
         return value.rstrip("/").removesuffix("/chat/completions")
 
     @field_validator("key_env", mode="before")
@@ -87,6 +87,7 @@ class ApplySettings(BaseModel):
     daily_limit: int = Field(15, ge=0)
     review_before_submitting: bool = False
     show_browser: bool = True
+    resume: Literal["tailored", "original"] = "tailored"  # original: send the person's own PDF as it is
     # Sites whose terms ban automated applications. Jobs there are looked up on the company's own site.
     no_automation: list[str] = Field(default_factory=list)
 
@@ -113,7 +114,7 @@ def load_config(folder: Path | None = None) -> Config:
     try:
         data = yaml.safe_load(path.read_text(encoding="utf-8"))
     except FileNotFoundError:
-        raise ConfigError(f"There is no config.yaml in {path.parent}.") from None
+        raise ConfigError(f"There is no config.yaml in {path.parent}. Run bash install.sh there, which makes one.") from None
     except UnicodeDecodeError:
         raise ConfigError("config.yaml is not saved as plain UTF-8 text.") from None
     except yaml.YAMLError as error:
