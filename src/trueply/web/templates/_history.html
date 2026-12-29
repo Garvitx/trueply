@@ -1,0 +1,4 @@
+<div class="row between"><p class="soft small">{{ jobs|length }} job{{ "s" if jobs|length != 1 }}</p><a class="button" href="/history.csv{{ '?' + query if query }}">Export CSV</a></div><br>
+{% if jobs %}<div class="card table"><table><thead><tr><th scope="col">Role</th><th scope="col">Company</th><th scope="col">Status</th><th scope="col">Added</th><th scope="col">Time</th><th scope="col">LLM calls</th></tr></thead><tbody>
+{% for job in jobs %}<tr><td><a href="/jobs/{{ job.id }}">{{ job.title or job.url }}</a></td><td>{{ job.company or "" }}</td><td><span class="state {{ job.status }}">{{ job.label }}</span></td><td>{{ job.created_at|clock }}</td><td>{{ job.seconds|duration }}</td><td>{{ calls[job.id] }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="card empty"><h2>Nothing matches</h2><p>Try fewer filters.</p></div>{% endif %}

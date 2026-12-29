@@ -1,0 +1,10 @@
+{% if jobs %}<p class="soft small row between"><span>Latest jobs</span><span>{{ sent_today }} of {{ limit }} sent today</span></p><br>
+<ul class="jobs">{% for job in jobs %}<li class="job" id="job-{{ job.id }}">
+<div class="row between top"><div><a class="title" href="/jobs/{{ job.id }}">{{ job.title or job.url }}</a><p class="soft small">{{ job.company or ("Reading the page" if job.status == "running" else "") }}{% if job.location %} · {{ job.location }}{% endif %}{% if job.dry_run %} · Dry run{% endif %}</p></div>
+<span class="state {{ job.status }}">{{ job.label }}</span></div>
+{% if job.status in ("running", "submitting") %}<progress max="{{ STAGES|length }}" value="{{ STAGES.index(job.stage) + 1 if job.stage in STAGES else 0 }}" aria-label="Progress"></progress>
+<p class="soft small row between"><span>{{ STAGE_NAMES.get(job.stage, "Starting") }}</span><span data-since="{{ job.started_at or job.updated_at }}" data-before="{{ job.seconds|round|int }}"></span></p>
+{% elif job.reason %}<p class="small">{{ job.reason }}{% if job.status in ("parked", "unconfirmed", "review") %} <a href="/needs-you#job-{{ job.id }}">Open</a>{% endif %}</p>
+{% elif job.status == "queued" %}<p class="soft small">Waiting for its turn</p>{% else %}<p class="soft small">Took {{ job.seconds|duration }} · {{ job.updated_at|ago }}</p>{% endif %}
+</li>{% endfor %}</ul>
+{% else %}<div class="card empty"><h2>No applications yet</h2><p>Jobs appear here as soon as you add them.</p></div>{% endif %}

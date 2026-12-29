@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}History - Trueply{% endblock %}
+{% block main %}
+<header><h1>History</h1><p>Every job you gave the app.</p></header>
+{% if any %}<form class="card filters" hx-get="/history" hx-target="#results" hx-trigger="input changed delay:250ms, change, submit" action="/history" role="search" hx-push-url="true">
+<div><label for="search">Search</label><input type="search" id="search" name="search" value="{{ q.search }}" placeholder="Role, company or link"></div>
+<div><label for="status">Status</label><select id="status" name="status"><option value="">All</option>{% for key, text in LABELS.items() %}<option value="{{ key }}" {{ "selected" if q.status == key }}>{{ text }}</option>{% endfor %}</select></div>
+<div><label for="company">Company</label><select id="company" name="company"><option value="">All</option>{% for c in companies %}<option {{ "selected" if q.company == c }}>{{ c }}</option>{% endfor %}</select></div>
+<div><label for="from">From</label><input type="date" id="from" name="from" value="{{ q.from }}"></div><div><label for="to">To</label><input type="date" id="to" name="to" value="{{ q.to }}"></div></form>
+<div id="results" aria-live="polite">{% include "_history.html" %}</div>
+{% else %}<div class="card empty"><h2>No history yet</h2><p>Your applications are listed here. <a href="/">Add the first one</a>.</p></div>{% endif %}
+{% endblock %}

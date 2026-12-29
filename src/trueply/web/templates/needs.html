@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block title %}Needs you - Trueply{% endblock %}
+{% macro press(job, action, text, main=False) %}<form method="post" action="/jobs/{{ job.id }}/{{ action }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button {% if main %}class="main"{% endif %}>{{ text }}</button></form>{% endmacro %}
+{% block main %}
+<header><h1>Needs you</h1><p>Jobs that wait for something only you can do.</p></header>
+{% for item in items %}{% set job = item.job %}<article class="card stack" id="job-{{ job.id }}" aria-labelledby="t{{ job.id }}">
+<div class="row between top"><div><h2 id="t{{ job.id }}"><a href="/jobs/{{ job.id }}">{{ job.title or job.url }}</a></h2><p class="soft small">{{ job.company or "" }} · {{ job.updated_at|ago }}</p></div><span class="state {{ job.status }}">{{ job.label }}</span></div>
+<p>{% if job.status == "review" %}The form is filled in. Look it over, then send it.{% else %}{{ job.reason }}{% endif %}</p>
+{% if job.question %}<form method="post" action="/jobs/{{ job.id }}/answer" class="stack"><input type="hidden" name="csrf" value="{{ csrf }}">
+{% for field in job.question.fields %}{% set id = "a%s-%s"|format(job.id, loop.index0) %}<div><label for="{{ id }}">{{ field.label }}</label>
+{% if field.options %}<select id="{{ id }}" name="answer_{{ loop.index0 }}" required><option value="">Choose</option>{% for option in field.options %}<option>{{ option }}</option>{% endfor %}</select>
+{% elif field.kind == "longtext" %}<textarea id="{{ id }}" name="answer_{{ loop.index0 }}" required {% if field.limit %}maxlength="{{ field.limit }}"{% endif %}></textarea>
+{% else %}<input type="text" id="{{ id }}" name="answer_{{ loop.index0 }}" required {% if field.limit %}maxlength="{{ field.limit }}"{% endif %}>{% endif %}</div>{% endfor %}
+<div class="row"><button class="main">Save and continue</button><span class="soft small">Saved for next time, so you are asked only once.</span></div></form>
+{% elif job.status == "unconfirmed" %}{% if item.picture %}<a class="shot" href="/jobs/{{ job.id }}/files/{{ item.picture }}"><img src="/jobs/{{ job.id }}/files/{{ item.picture }}" alt="The last thing the site showed"></a>{% endif %}
+<p class="soft small">Check your email, or <a href="{{ job.url }}" rel="noreferrer noopener" target="_blank">look at the site</a>. The app never retries this on its own.</p><div class="row">{{ press(job, "sent", "It was submitted", True) }}{{ press(job, "not-sent", "It was not submitted, retry") }}</div>
+{% elif job.status == "review" %}{% if item.picture %}<a class="shot" href="/jobs/{{ job.id }}/files/{{ item.picture }}"><img src="/jobs/{{ job.id }}/files/{{ item.picture }}" alt="The filled-in form"></a>{% endif %}<div class="row">{{ press(job, "approve", "Submit it", True) }}<a class="button" href="/jobs/{{ job.id }}">See everything</a></div>
+{% elif job.reason_kind in ("captcha", "login", "code") %}<div class="row">{{ press(job, "open", "Open browser") }}{{ press(job, "resume", "Resume", True) }}</div>
+{% else %}<div class="row">{{ press(job, "resume", "Resume", True) }}<a class="button" href="{{ job.url }}" rel="noreferrer noopener" target="_blank">Open the job page</a></div>{% endif %}
+</article>{% else %}<div class="card empty"><h2>Nothing needs you</h2><p>If a job gets stuck, it shows up here with the exact reason.</p></div>{% endfor %}
+{% endblock %}

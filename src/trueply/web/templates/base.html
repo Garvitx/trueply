@@ -1,0 +1,21 @@
+{% macro icon(name) %}<svg viewBox="0 0 24 24" aria-hidden="true">{% if name == "home" %}<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/>{% elif name == "needs" %}<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5.5M12 16.4v.1"/>{% elif name == "history" %}<path d="M5 6h14M5 12h14M5 18h9"/>{% elif name == "profile" %}<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20c1-4 4-5.5 7.500-5.500s6.500 1.500 7.500 5.500"/>{% else %}<path d="M5 7h8M17 7h2M5 17h2M11 17h8"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>{% endif %}</svg>{% endmacro -%}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="generator" content="apply-web-app">
+<meta name="htmx-config" content='{"includeIndicatorStyles": false, "allowEval": false, "selfRequestsOnly": true}'>
+<title>{% block title %}Trueply{% endblock %}</title>
+<link rel="stylesheet" href="/static/app.css"><link rel="icon" href="data:,">
+<script src="/static/htmx.min.js" defer></script><script src="/static/sse.min.js" defer></script><script src="/static/app.js" defer></script>
+</head>
+<body hx-ext="sse" sse-connect="/events">
+<a class="skip" href="#main">Skip to content</a>
+<nav class="side" aria-label="Main"><p class="brand">Trueply</p><ul>
+{% for key, path, name in [("home", "/", "Home"), ("needs", "/needs-you", "Needs you"), ("history", "/history", "History"), ("profile", "/profile", "Profile"), ("settings", "/settings", "Settings")] %}
+<li><a href="{{ path }}" {% if page == key %}aria-current="page"{% endif %}>{{ icon(key) }}<span>{{ name }}</span>{% if key == "needs" %}<span class="count" hx-get="/part/badge" hx-trigger="sse:changed" hx-swap="outerHTML" hx-target="#badge">{% include "_badge.html" %}</span>{% endif %}</a></li>
+{% endfor %}</ul></nav>
+<main id="main" tabindex="-1">
+{% for kind, text in messages %}<p class="message {{ 'bad' if kind == 'bad' }}" role="{{ 'alert' if kind == 'bad' else 'status' }}">{{ text }}</p>{% endfor %}
+{% block main %}{% endblock %}
+</main>
+</body></html>

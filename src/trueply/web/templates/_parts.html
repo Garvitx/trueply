@@ -1,0 +1,3 @@
+{% macro why(sources, texts) %}{% for s in sources %}<details class="why"><summary class="source" title="Show the source">{{ s }}</summary><p>{{ texts.get(s, "This source was removed from your profile.") }}</p></details> {% endfor %}{% endmacro %}
+{% macro pieces(parts, tag) %}{% for changed, text in parts %}{% if changed and text.strip() %}<{{ tag }}>{{ text }}</{{ tag }}>{% else %}{{ text }}{% endif %}{% endfor %}{% endmacro %}
+{% macro line(row, texts) %}<div class="before">{% if row.same and not row.before %}<span class="soft">Same</span>{% else %}{{ pieces(row.before, "del") }}{% endif %}</div><div>{{ pieces(row.after, "ins") }} {{ why(row.sources, texts) }}</div>{% endmacro %}
